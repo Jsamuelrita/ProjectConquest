@@ -11,7 +11,7 @@ class UInputMappingContext;
 struct FInputActionValue;
 
 /**
- * The player's character: third-person camera and input.
+ * The player's character: third-person camera, input and gait control.
  * Combat, weapon slots and spells will be added here as components.
  */
 UCLASS()
@@ -22,6 +22,7 @@ class PROJECTCONQUEST_API AConquestPlayerCharacter : public AConquestCharacterBa
 public:
 	AConquestPlayerCharacter();
 
+	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 protected:
@@ -29,6 +30,9 @@ protected:
 
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
+	void SprintPressed();
+	void SprintReleased();
+	void ToggleWalk();
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Conquest|Camera")
 	TObjectPtr<USpringArmComponent> CameraBoom;
@@ -48,4 +52,14 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Conquest|Input")
 	TObjectPtr<UInputAction> JumpAction;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Conquest|Input")
+	TObjectPtr<UInputAction> SprintAction;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Conquest|Input")
+	TObjectPtr<UInputAction> ToggleWalkAction;
+
+private:
+	bool bSprintHeld = false;
+	bool bWalkToggled = false;
 };

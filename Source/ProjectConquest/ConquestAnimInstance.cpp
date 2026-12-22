@@ -1,0 +1,81 @@
+#include "ConquestAnimInstance.h"
+#include "ConquestCharacterBase.h"
+#include "GameFramework/CharacterMovementComponent.h"
+
+namespace
+{
+	// Angle of a world-space direction relative to the character's facing, -180..180.
+	float ComputeDirection(const AActor* Actor, const FVector& WorldDirection)
+	{
+		const FVector Dir = WorldDirection.GetSafeNormal2D();
+		const float Forward = FVector::DotProduct(Dir, Actor->GetActorForwardVector());
+		const float Right = FVector::DotProduct(Dir, Actor->GetActorRightVector());
+		return FMath::RadiansToDegrees(FMath::Atan2(Right, Forward));
+	}
+}
+
+void UConquestAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
+{
+	Super::NativeUpdateAnimation(DeltaSeconds);
+
+	// Look the character up lazily; in editor previews there may be none.
+	if (!OwningCharacter)
+	{
+		OwningCharacter = Cast<AConquestCharacterBase>(TryGetPawnOwner());
+		if (OwningCharacter)
+		{
+			MovementComponent = OwningCharacter->GetCharacterMovement();
+		}
+	}
+
+	if (!OwningCharacter || !MovementComponent)
+	{
+		return;
+	}
+
+	const FVector Velocity2D(MovementComponent->Velocity.X, MovementComponent->Velocity.Y, 0.f);
+	Speed = Velocity2D.Size();
+	bIsMoving = Speed > 3.f;
+	bIsFalling = MovementComponent->IsFalling();
+	JumpCount = OwningCharacter->JumpCurrentCount;
+	Stance = OwningCharacter->GetStance();
+	Gait = OwningCharacter->GetGait();
+	bIsStrafing = OwningCharacter->IsStrafing();
+
+	const FVector Accel = MovementComponent->GetCurrentAcceleration();
+	const bool bNewHasInput = Accel.SizeSquared2D() > 1.f;
+
+	if (bIsStrafing)
+	{
+		// Use velocity once moving; before that, use the input direction.
+		FVector DirVector = FVector::ZeroVector;
+		if (Speed > 10.f)
+		{
+			DirVector = Velocity2D;
+		}
+		else if (bNewHasInput)
+		{
+			DirVector = FVector(Accel.X, Accel.Y, 0.f);
+		}
+
+		// With no direction (standing still), keep the last value.
+		if (!DirVector.IsNearlyZero())
+		{
+			Direction = ComputeDirection(OwningCharacter, DirVector);
+		}
+	}
+	else
+	{
+		Direction = 0.f;
+	}
+
+	if (bNewHasInput && !bHasInput)
+	{
+		StartDirection = Direction; // input just began
+	}
+	if (bNewHasInput)
+	{
+		StopDirection = Direction; // remembered for the End clip
+	}
+	bHasInput = bNewHasInput;
+}

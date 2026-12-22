@@ -13,6 +13,9 @@
 
 AConquestPlayerCharacter::AConquestPlayerCharacter()
 {
+	// Needed to resolve the gait every frame.
+	PrimaryActorTick.bCanEverTick = true;
+
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.f);
 
 	// The camera turns with the mouse; the body turns toward movement.
@@ -23,9 +26,11 @@ AConquestPlayerCharacter::AConquestPlayerCharacter()
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	Movement->bOrientRotationToMovement = true;
 	Movement->RotationRate = FRotator(0.f, 540.f, 0.f);
-	Movement->MaxWalkSpeed = 500.f;
 	Movement->JumpZVelocity = 700.f;
 	Movement->AirControl = 0.35f;
+	// MaxWalkSpeed is set from the gait in BeginPlay.
+
+	JumpMaxCount = 2; // normal jump + double jump
 
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
@@ -37,13 +42,44 @@ AConquestPlayerCharacter::AConquestPlayerCharacter()
 	FollowCamera->bUsePawnControlRotation = false;
 }
 
+void AConquestPlayerCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	// Run is the default; Left Ctrl toggles walk; holding Shift sprints.
+	EConquestGait DesiredGait = bWalkToggled ? EConquestGait::Walk : EConquestGait::Run;
+
+	if (bSprintHeld && GetStance() != EConquestStance::Combat)
+	{
+		bool bCanSprint = true;
+
+		// While strafing, sprint only works when moving forward (within 60 degrees).
+		if (IsStrafing())
+		{
+			const FVector Input = GetLastMovementInputVector();
+			bCanSprint = !Input.IsNearlyZero()
+				&& FVector::DotProduct(Input.GetSafeNormal(), GetActorForwardVector()) >= 0.5f;
+		}
+
+		if (bCanSprint)
+		{
+			DesiredGait = EConquestGait::Sprint;
+		}
+	}
+
+	if (DesiredGait != GetGait())
+	{
+		SetGait(DesiredGait);
+	}
+}
+
 void AConquestPlayerCharacter::PawnClientRestart()
 {
 	Super::PawnClientRestart();
 
 	if (!DefaultMappingContext)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ConquestPlayerCharacter: DefaultMappingContext is not set on %s"), *GetName());
+		UE_LOG(LogTemp, Warning, TEXT("Conquest: DefaultMappingContext is not set on %s"), *GetName());
 		return;
 	}
 
@@ -79,6 +115,15 @@ void AConquestPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 			EIC->BindAction(JumpAction, ETriggerEvent::Started, this, &ACharacter::Jump);
 			EIC->BindAction(JumpAction, ETriggerEvent::Completed, this, &ACharacter::StopJumping);
 		}
+		if (SprintAction)
+		{
+			EIC->BindAction(SprintAction, ETriggerEvent::Started, this, &AConquestPlayerCharacter::SprintPressed);
+			EIC->BindAction(SprintAction, ETriggerEvent::Completed, this, &AConquestPlayerCharacter::SprintReleased);
+		}
+		if (ToggleWalkAction)
+		{
+			EIC->BindAction(ToggleWalkAction, ETriggerEvent::Started, this, &AConquestPlayerCharacter::ToggleWalk);
+		}
 	}
 }
 
@@ -107,4 +152,19 @@ void AConquestPlayerCharacter::Look(const FInputActionValue& Value)
 	AddControllerYawInput(Axis.X);
 	// Mouse up is positive; pitch input positive looks down, so we flip it.
 	AddControllerPitchInput(-Axis.Y);
+}
+
+void AConquestPlayerCharacter::SprintPressed()
+{
+	bSprintHeld = true;
+}
+
+void AConquestPlayerCharacter::SprintReleased()
+{
+	bSprintHeld = false;
+}
+
+void AConquestPlayerCharacter::ToggleWalk()
+{
+	bWalkToggled = !bWalkToggled;
 }

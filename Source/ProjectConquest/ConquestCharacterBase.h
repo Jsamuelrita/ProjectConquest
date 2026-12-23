@@ -70,6 +70,16 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Conquest|Movement")
 	float SprintSpeed = 750.f;
 
+	// Body turn rate (degrees/second) per gait. Slower at speed gives wider arcs.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Conquest|Movement")
+	float WalkTurnRate = 540.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Conquest|Movement")
+	float RunTurnRate = 400.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Conquest|Movement")
+	float SprintTurnRate = 180.f;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Conquest|Movement")
 	EConquestStance Stance = EConquestStance::Normal;
 

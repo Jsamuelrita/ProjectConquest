@@ -44,16 +44,27 @@ void AConquestCharacterBase::SetGait(EConquestGait NewGait)
 	Gait = NewGait;
 
 	float NewSpeed = RunSpeed;
+	float NewTurnRate = RunTurnRate;
 	switch (Gait)
 	{
-	case EConquestGait::Walk:   NewSpeed = WalkSpeed;   break;
-	case EConquestGait::Sprint: NewSpeed = SprintSpeed; break;
-	default:                    NewSpeed = RunSpeed;    break;
+	case EConquestGait::Walk:
+		NewSpeed = WalkSpeed;
+		NewTurnRate = WalkTurnRate;
+		break;
+	case EConquestGait::Sprint:
+		NewSpeed = SprintSpeed;
+		NewTurnRate = SprintTurnRate;
+		break;
+	default:
+		NewSpeed = RunSpeed;
+		NewTurnRate = RunTurnRate;
+		break;
 	}
 
 	if (UCharacterMovementComponent* Move = GetCharacterMovement())
 	{
 		Move->MaxWalkSpeed = NewSpeed;
+		Move->RotationRate = FRotator(0.f, NewTurnRate, 0.f);
 	}
 }
 

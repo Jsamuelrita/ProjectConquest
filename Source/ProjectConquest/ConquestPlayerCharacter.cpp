@@ -58,7 +58,7 @@ void AConquestPlayerCharacter::Tick(float DeltaSeconds)
 		{
 			const FVector Input = GetLastMovementInputVector();
 			bCanSprint = !Input.IsNearlyZero()
-				&& FVector::DotProduct(Input.GetSafeNormal(), GetActorForwardVector()) >= 0.5f;
+				&& FVector::DotProduct(Input.GetSafeNormal(), GetActorForwardVector()) >= 0.9f;
 		}
 
 		if (bCanSprint)

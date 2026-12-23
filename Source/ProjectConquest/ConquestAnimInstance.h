@@ -62,6 +62,10 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
 	float JumpDirection = 0.f;
 
+	// Body turn rate in degrees/second (positive = turning right). Drives the sprint lean.
+	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
+	float TurnRate = 0.f;
+
 	// True if the character was moving when it last jumped.
 	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
 	bool bJumpWasMoving = false;
@@ -81,4 +85,7 @@ protected:
 
 	int32 LastJumpCount = 0;
 	bool bWasFalling = false;
+
+	float LastYaw = 0.f;
+	bool bYawInitialized = false;
 };

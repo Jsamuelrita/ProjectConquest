@@ -43,6 +43,24 @@ void UConquestAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	Gait = OwningCharacter->GetGait();
 	bIsStrafing = OwningCharacter->IsStrafing();
 
+
+	// Body turn rate in degrees/second (positive = turning right), smoothed.
+	// Zero while strafing, because the body then follows the camera directly.
+	const float CurrentYaw = OwningCharacter->GetActorRotation().Yaw;
+	if (!bYawInitialized)
+	{
+		LastYaw = CurrentYaw;
+		bYawInitialized = true;
+	}
+	if (DeltaSeconds > KINDA_SMALL_NUMBER)
+	{
+		const float RawTurnRate = bIsStrafing
+			? 0.f
+			: FMath::FindDeltaAngleDegrees(LastYaw, CurrentYaw) / DeltaSeconds;
+		TurnRate = FMath::FInterpTo(TurnRate, RawTurnRate, DeltaSeconds, 8.f);
+	}
+	LastYaw = CurrentYaw;
+
 	const FVector Accel = MovementComponent->GetCurrentAcceleration();
 	const bool bNewHasInput = Accel.SizeSquared2D() > 1.f;
 

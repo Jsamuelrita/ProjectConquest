@@ -54,6 +54,18 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
 	int32 JumpCount = 0;
 
+	// Vertical velocity in cm/s (positive = rising).
+	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
+	float VerticalSpeed = 0.f;
+
+	// Direction at the moment of the most recent jump (picks the directional clip).
+	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
+	float JumpDirection = 0.f;
+
+	// True if the character was moving when it last jumped.
+	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
+	bool bJumpWasMoving = false;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
 	EConquestStance Stance = EConquestStance::Normal;
 
@@ -66,4 +78,7 @@ protected:
 
 	UPROPERTY()
 	TObjectPtr<UCharacterMovementComponent> MovementComponent;
+
+	int32 LastJumpCount = 0;
+	bool bWasFalling = false;
 };

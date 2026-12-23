@@ -35,6 +35,7 @@ void UConquestAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 
 	const FVector Velocity2D(MovementComponent->Velocity.X, MovementComponent->Velocity.Y, 0.f);
 	Speed = Velocity2D.Size();
+	VerticalSpeed = MovementComponent->Velocity.Z;
 	bIsMoving = Speed > 3.f;
 	bIsFalling = MovementComponent->IsFalling();
 	JumpCount = OwningCharacter->JumpCurrentCount;
@@ -78,4 +79,21 @@ void UConquestAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		StopDirection = Direction; // remembered for the End clip
 	}
 	bHasInput = bNewHasInput;
+
+
+	// While airborne (and on the landing frame), keep the Start direction current,
+// so the first clip after landing matches what the player is holding now.
+	if (bIsFalling || bWasFalling)
+	{
+		StartDirection = Direction;
+	}
+	bWasFalling = bIsFalling;
+
+	// Capture direction and movement at the moment a jump starts.
+	if (JumpCount > LastJumpCount)
+	{
+		JumpDirection = Direction;
+		bJumpWasMoving = Speed > 50.f;
+	}
+	LastJumpCount = JumpCount;
 }

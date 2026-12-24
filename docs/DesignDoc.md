@@ -21,3 +21,11 @@
 - Linked Anim Layers for per-weapon animation.
 - Data-driven items, enemies, and spells.
 - Factions seeded early (faction tag on characters).
+
+
+## Done (Milestone 1)
+- Player character: GAS base, attributes, Enhanced Input
+- Out-of-combat locomotion: idle, walk/run/sprint (8-way, start/loop/end),
+  directional sprint starts, pivots, lean, jump, double jump, landing
+- Gaits: run default, Left Ctrl walk toggle, hold Shift sprint
+- Camera-independent movement when not strafing

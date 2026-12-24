@@ -71,6 +71,19 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
 	float InputAngle = 0.f;
 
+	// Which sprint start to play: 0 = forward, 1 = left, 2 = right, 3 = back-left, 4 = back-right.
+	// Captured when input begins from a standstill.
+	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
+	int32 SprintStartVariant = 0;
+
+	// Angle (degrees) at which a standing start uses the side clips.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Conquest|Locomotion")
+	float SideStartMinAngle = 45.f;
+
+	// Angle (degrees) at which a standing start uses the back clips.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Conquest|Locomotion")
+	float BackStartMinAngle = 135.f;
+
 	// Seconds since the player last gave movement input (0 while input is held).
 	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
 	float TimeSinceInput = 0.f;
@@ -94,6 +107,8 @@ protected:
 
 	int32 LastJumpCount = 0;
 	bool bWasFalling = false;
+
+	bool bPrevHasInputForVariant = false;
 
 	float LastYaw = 0.f;
 	bool bYawInitialized = false;

@@ -105,6 +105,28 @@ void UConquestAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 		? ComputeDirection(OwningCharacter, FVector(Accel.X, Accel.Y, 0.f))
 		: 0.f;
 
+	// Choose the directional sprint start when input begins from a standstill.
+	if (bHasInput && !bPrevHasInputForVariant)
+	{
+		int32 Variant = 0;
+		if (!bIsStrafing && Speed < 100.f)
+		{
+			const float AbsAngle = FMath::Abs(InputAngle);
+			if (AbsAngle >= BackStartMinAngle)
+			{
+				Variant = (InputAngle > 0.f) ? 4 : 3; // back-right / back-left
+			}
+			else if (AbsAngle >= SideStartMinAngle)
+			{
+				Variant = (InputAngle > 0.f) ? 2 : 1; // right / left
+			}
+		}
+		SprintStartVariant = Variant;
+
+		
+	}
+	bPrevHasInputForVariant = bHasInput;
+
 
 	// While airborne (and on the landing frame), keep the Start direction current,
 	// so the first clip after landing matches what the player is holding now.

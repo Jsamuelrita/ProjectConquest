@@ -136,6 +136,8 @@ void AConquestPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Player
 		if (MoveAction)
 		{
 			EIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AConquestPlayerCharacter::Move);
+			EIC->BindAction(MoveAction, ETriggerEvent::Completed, this, &AConquestPlayerCharacter::MoveReleased);
+			EIC->BindAction(MoveAction, ETriggerEvent::Canceled, this, &AConquestPlayerCharacter::MoveReleased);
 		}
 		if (LookAction)
 		{
@@ -166,9 +168,18 @@ void AConquestPlayerCharacter::Move(const FInputActionValue& Value)
 	}
 
 	const FVector2D Axis = Value.Get<FVector2D>();
+	const float CameraYaw = Controller->GetControlRotation().Yaw;
 
-	// Move relative to where the camera is facing (yaw only).
-	const FRotator YawRotation(0.f, Controller->GetControlRotation().Yaw, 0.f);
+	// While strafing the camera steers live. Otherwise it only counts when the
+	// input begins or changes, so swinging the camera can't turn the character.
+	if (IsStrafing() || !bHasLatchedYaw || !Axis.Equals(LastMoveAxis, 0.05f))
+	{
+		LatchedYaw = CameraYaw;
+		bHasLatchedYaw = true;
+	}
+	LastMoveAxis = Axis;
+
+	const FRotator YawRotation(0.f, LatchedYaw, 0.f);
 	const FVector Forward = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
 	const FVector Right = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
 
@@ -198,4 +209,10 @@ void AConquestPlayerCharacter::SprintReleased()
 void AConquestPlayerCharacter::ToggleWalk()
 {
 	bWalkToggled = !bWalkToggled;
+}
+
+void AConquestPlayerCharacter::MoveReleased()
+{
+	bHasLatchedYaw = false;
+	LastMoveAxis = FVector2D::ZeroVector;
 }

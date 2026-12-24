@@ -33,6 +33,7 @@ protected:
 	void SprintPressed();
 	void SprintReleased();
 	void ToggleWalk();
+	void MoveReleased();
 
 	// Fraction of sprint speed restored when a root-motion pivot ends (1 = full speed).
 	UPROPERTY(EditDefaultsOnly, Category = "Conquest|Movement")
@@ -66,6 +67,10 @@ protected:
 private:
 	bool bSprintHeld = false;
 	bool bWalkToggled = false;
+	// Camera yaw captured when movement input begins or changes (used when not strafing).
+	float LatchedYaw = 0.f;
+	bool bHasLatchedYaw = false;
+	FVector2D LastMoveAxis = FVector2D::ZeroVector;
 	bool bWasRootMotion = false;
 	float PivotLogTimer = 0.f;
 };

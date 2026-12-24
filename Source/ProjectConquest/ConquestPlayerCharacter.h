@@ -67,4 +67,5 @@ private:
 	bool bSprintHeld = false;
 	bool bWalkToggled = false;
 	bool bWasRootMotion = false;
+	float PivotLogTimer = 0.f;
 };

@@ -90,6 +90,17 @@ void AConquestPlayerCharacter::Tick(float DeltaSeconds)
 		UE_LOG(LogTemp, Warning, TEXT("Pivot: RM=%d Speed=%.0f"), bRootMotionNow, GetVelocity().Size2D());
 	}
 
+	// Temporary diagnostic: remove once the pivot pause is solved.
+	if (bRootMotionNow)
+	{
+		PivotLogTimer = 0.6f;
+	}
+	if (PivotLogTimer > 0.f)
+	{
+		PivotLogTimer -= DeltaSeconds;
+		UE_LOG(LogTemp, Warning, TEXT("Pivot: RM=%d Speed=%.0f"), bRootMotionNow, GetVelocity().Size2D());
+	}
+
 	bWasRootMotion = bRootMotionNow;
 }
 

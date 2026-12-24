@@ -66,6 +66,15 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
 	float TurnRate = 0.f;
 
+	// Angle of the player's input relative to the body, -180..180 (positive = right).
+	// Zero while strafing or without input. Used to trigger pivot turns.
+	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
+	float InputAngle = 0.f;
+
+	// Seconds since the player last gave movement input (0 while input is held).
+	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
+	float TimeSinceInput = 0.f;
+
 	// True if the character was moving when it last jumped.
 	UPROPERTY(BlueprintReadOnly, Category = "Conquest|Locomotion")
 	bool bJumpWasMoving = false;

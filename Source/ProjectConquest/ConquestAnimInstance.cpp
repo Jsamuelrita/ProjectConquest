@@ -98,9 +98,16 @@ void UConquestAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	}
 	bHasInput = bNewHasInput;
 
+	TimeSinceInput = bNewHasInput ? 0.f : TimeSinceInput + DeltaSeconds;
+
+	// Angle between the body and the direction the player wants to go.
+	InputAngle = (bHasInput && !bIsStrafing)
+		? ComputeDirection(OwningCharacter, FVector(Accel.X, Accel.Y, 0.f))
+		: 0.f;
+
 
 	// While airborne (and on the landing frame), keep the Start direction current,
-// so the first clip after landing matches what the player is holding now.
+	// so the first clip after landing matches what the player is holding now.
 	if (bIsFalling || bWasFalling)
 	{
 		StartDirection = Direction;

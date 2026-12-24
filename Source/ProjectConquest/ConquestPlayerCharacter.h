@@ -34,6 +34,10 @@ protected:
 	void SprintReleased();
 	void ToggleWalk();
 
+	// Fraction of sprint speed restored when a root-motion pivot ends (1 = full speed).
+	UPROPERTY(EditDefaultsOnly, Category = "Conquest|Movement")
+	float PivotExitSpeedFraction = 1.f;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Conquest|Camera")
 	TObjectPtr<USpringArmComponent> CameraBoom;
 
@@ -62,4 +66,5 @@ protected:
 private:
 	bool bSprintHeld = false;
 	bool bWalkToggled = false;
+	bool bWasRootMotion = false;
 };

@@ -71,6 +71,26 @@ void AConquestPlayerCharacter::Tick(float DeltaSeconds)
 	{
 		SetGait(DesiredGait);
 	}
+
+	// Hand-off after a root-motion pivot: restore sprint speed along the new facing,
+	// so the capsule doesn't have to re-accelerate from the pivot's slow exit.
+	UCharacterMovementComponent* MoveComp = GetCharacterMovement();
+	const bool bRootMotionNow = MoveComp && MoveComp->HasAnimRootMotion();
+	if (bWasRootMotion && !bRootMotionNow && MoveComp
+		&& GetGait() == EConquestGait::Sprint
+		&& !GetLastMovementInputVector().IsNearlyZero()
+		&& MoveComp->IsMovingOnGround())
+	{
+		const FVector Forward2D = GetActorForwardVector().GetSafeNormal2D();
+		MoveComp->Velocity = Forward2D * (SprintSpeed * PivotExitSpeedFraction);
+	}
+
+	if (bRootMotionNow || bWasRootMotion)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Pivot: RM=%d Speed=%.0f"), bRootMotionNow, GetVelocity().Size2D());
+	}
+
+	bWasRootMotion = bRootMotionNow;
 }
 
 void AConquestPlayerCharacter::PawnClientRestart()
